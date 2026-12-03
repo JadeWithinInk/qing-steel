@@ -6,7 +6,7 @@
 
 它最初为胶路视觉检测软件设计，用来替换「纯黑底 + 细边框网格」的通用后台观感；风格本身与业务无关，可以复用到任何需要长时间盯屏、读数值、判良次的工控 / 检测 / 监控界面。
 
-- **在线演示**：<https://liangyur.github.io/qing-steel/demo/>（源码 [`demo/index.html`](demo/index.html)，本地直接用浏览器打开也可以）
+- **在线演示**：<https://jadewithinink.github.io/qing-steel/demo/>（源码 [`demo/index.html`](demo/index.html)，本地直接用浏览器打开也可以）
 - **CSS token**：[`css/tokens.css`](css/tokens.css)
 - **组件样式**：[`css/components.css`](css/components.css)
 - **动效脚本（可选）**：[`js/qs-motion.js`](js/qs-motion.js)
@@ -254,7 +254,7 @@ import "qing-steel/react.css";
 用版本标签固定到某一版（pnpm / npm 均支持 Git 依赖）：
 
 ```bash
-pnpm add github:liangyuR/qing-steel#v0.4.0
+pnpm add github:JadeWithinInk/qing-steel#v0.4.0
 ```
 
 ```js
