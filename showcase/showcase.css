@@ -78,6 +78,9 @@ a {
   border-radius: var(--r-full);
   color: var(--on-surface-variant);
   font-size: 13px;
+  transition:
+    background-color var(--dur-short) var(--ease-standard),
+    color var(--dur-short) var(--ease-standard);
 }
 .sidebar nav a:hover {
   background: var(--state-hover);

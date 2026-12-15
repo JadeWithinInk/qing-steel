@@ -246,11 +246,26 @@ export function Menu({
   label?: string;
 }) {
   const { container } = useTheme();
+  const [navigation, setNavigation] = useState<'pointer' | 'keyboard'>('keyboard');
   return (
     <MenuPrimitive.Root>
-      <MenuPrimitive.Trigger asChild>{trigger}</MenuPrimitive.Trigger>
+      <MenuPrimitive.Trigger
+        asChild
+        onPointerDown={() => setNavigation('pointer')}
+        onKeyDown={() => setNavigation('keyboard')}
+      >
+        {trigger}
+      </MenuPrimitive.Trigger>
       <MenuPrimitive.Portal container={container}>
-        <MenuPrimitive.Content className="qs-menu" align={align} sideOffset={6} aria-label={label}>
+        <MenuPrimitive.Content
+          className="qs-menu"
+          align={align}
+          sideOffset={6}
+          aria-label={label}
+          data-nav={navigation}
+          onPointerMove={() => setNavigation('pointer')}
+          onKeyDown={() => setNavigation('keyboard')}
+        >
           {items.map((item) =>
             item.type === 'separator' ? (
               <MenuPrimitive.Separator key={item.id} className="qs-divider" />

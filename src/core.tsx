@@ -10,6 +10,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
+import { flushSync } from 'react-dom';
 
 export const cx = (...values: (string | false | undefined)[]) => values.filter(Boolean).join(' ');
 export type Size = 'sm' | 'md';
@@ -55,9 +56,33 @@ export function ThemeProvider({
   tokens?: TokenOverrides;
   className?: string;
 }) {
-  const [current, setTheme] = useControllable(theme, defaultTheme, onThemeChange);
-  const [system, setSystem] = useState<'dark' | 'light'>('dark');
+  const [current, setCurrent] = useControllable(theme, defaultTheme, onThemeChange);
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
+  const latest = useRef({ current, container });
+  useLayoutEffect(() => {
+    latest.current = { current, container };
+  });
+  const setTheme = useCallback(
+    (next: Theme) => {
+      const view = (latest.current.container?.ownerDocument ?? document) as Document & {
+        startViewTransition?: (update: () => void) => {
+          ready?: Promise<unknown>;
+          finished?: Promise<unknown>;
+        };
+      };
+      if (
+        next === latest.current.current ||
+        !view.startViewTransition ||
+        view.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      )
+        return setCurrent(next);
+      const transition = view.startViewTransition(() => flushSync(() => setCurrent(next)));
+      transition?.ready?.catch(() => {});
+      transition?.finished?.catch(() => {});
+    },
+    [setCurrent],
+  );
+  const [system, setSystem] = useState<'dark' | 'light'>('dark');
   useEffect(() => {
     const query = window.matchMedia('(prefers-color-scheme: light)');
     const update = () => setSystem(query.matches ? 'light' : 'dark');

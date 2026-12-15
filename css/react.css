@@ -8,6 +8,10 @@
   background: var(--surface);
   font: var(--text-body);
   min-width: 0;
+  scrollbar-color: var(--outline-variant) transparent;
+}
+.qs-root ::selection {
+  background: color-mix(in srgb, var(--primary) 36%, transparent);
 }
 .qs-root *,
 .qs-root *::before,
@@ -156,6 +160,26 @@ h2.qs-heading {
 .qs-loading-dot > i:nth-child(3) {
   opacity: 0.33;
 }
+/* 加载中：三点按呼吸节拍依次点亮，只动透明度；减少动态效果时保持上面的静态递减 */
+.qs-root .qs-loading-dot > i {
+  animation: qs-loading-dot var(--dur-breath) var(--ease-standard) infinite backwards;
+}
+.qs-root .qs-loading-dot > i:nth-child(2) {
+  animation-delay: calc(var(--dur-breath) / 6);
+}
+.qs-root .qs-loading-dot > i:nth-child(3) {
+  animation-delay: calc(var(--dur-breath) / 3);
+}
+@keyframes qs-loading-dot {
+  0%,
+  70%,
+  100% {
+    opacity: 0.33;
+  }
+  30% {
+    opacity: 1;
+  }
+}
 .qs-chip-wrap {
   display: inline-flex;
   align-items: center;
@@ -193,6 +217,7 @@ h2.qs-heading {
   border-radius: var(--r-full);
   cursor: pointer;
   position: relative;
+  transition: background-color var(--dur-short) var(--ease-standard);
 }
 .qs-chip-remove::before {
   content: '';
@@ -279,8 +304,16 @@ h2.qs-heading {
   background: var(--primary-container);
   color: var(--on-primary-container);
 }
+.qs-root .qs-badge,
+.qs-root .qs-badge .dot {
+  transition:
+    background-color var(--dur-medium) var(--ease-standard),
+    color var(--dur-medium) var(--ease-standard),
+    box-shadow var(--dur-medium) var(--ease-standard);
+}
 .qs-badge.info .dot {
   background: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 24%, transparent);
 }
 .qs-field {
   width: 100%;
@@ -360,7 +393,9 @@ h2.qs-heading {
 .qs-select-trigger:is(:focus-visible, [data-state='open']),
 .qs-file:has(> .qs-file-native:focus-visible) {
   border-color: var(--primary);
-  box-shadow: 0 0 0 1px var(--primary);
+  box-shadow:
+    0 0 0 1px var(--primary),
+    0 0 0 4px color-mix(in srgb, var(--primary) 22%, transparent);
   outline: none;
 }
 .qs-input:has([aria-invalid='true']),
@@ -374,7 +409,9 @@ h2.qs-heading {
 .qs-select-trigger[aria-invalid='true']:is(:focus-visible, [data-state='open']),
 .qs-file:has(> [aria-invalid='true']:focus-visible) {
   border-color: var(--ng);
-  box-shadow: 0 0 0 1px var(--ng);
+  box-shadow:
+    0 0 0 1px var(--ng),
+    0 0 0 4px color-mix(in srgb, var(--ng) 22%, transparent);
 }
 .qs-input:has(input:disabled, select:disabled),
 .qs-textarea:disabled,
@@ -733,7 +770,7 @@ h2.qs-heading {
   color: var(--on-surface-variant);
   margin-bottom: 6px;
 }
-/* 开关：未开启时手柄 12 px，开启 16 px，按住 18 px；手柄只做位移与缩放 */
+/* 开关：未开启时手柄 12 px，开启 16 px，按住 18 px；手柄只做位移与缩放，按住 short / standard，松手滑到位 medium / spatial */
 .qs-switch {
   position: relative;
 }
@@ -770,7 +807,7 @@ h2.qs-heading {
   background: var(--outline);
   transform: scale(0.75);
   transition:
-    transform var(--dur-short) var(--ease-standard),
+    transform var(--dur-medium) var(--ease-spatial),
     background-color var(--dur-short) var(--ease-standard);
 }
 .qs-switch-thumb::after {
@@ -787,6 +824,8 @@ h2.qs-heading {
 }
 .qs-switch:active > input:not(:disabled) + .qs-switch-track > .qs-switch-thumb {
   transform: scale(1.125);
+  transition-duration: var(--dur-short);
+  transition-timing-function: var(--ease-standard);
 }
 .qs-switch:active > input:not(:disabled) + .qs-switch-track > .qs-switch-thumb::after {
   background: var(--state-pressed);
@@ -1036,7 +1075,7 @@ h2.qs-heading {
   overflow: hidden;
   padding: 6px;
   border-radius: var(--r-md);
-  background: var(--surface-high);
+  background: var(--surface-overlay);
   color: var(--on-surface);
   box-shadow: var(--shadow-2);
 }
@@ -1101,7 +1140,7 @@ h2.qs-heading {
   max-height: var(--radix-dropdown-menu-content-available-height);
   overflow: auto;
   padding: 6px;
-  background: var(--surface-high);
+  background: var(--surface-overlay);
   color: var(--on-surface);
   border-radius: var(--r-md);
   box-shadow: var(--shadow-2);
@@ -1132,6 +1171,9 @@ h2.qs-heading {
 .qs-root .qs-menu-item:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: -2px;
+}
+.qs-root .qs-menu[data-nav='pointer'] .qs-menu-item:focus-visible {
+  outline: none;
 }
 .qs-menu-item[data-disabled] {
   color: var(--on-surface-disabled);
@@ -1257,6 +1299,9 @@ h2.qs-heading {
 }
 .qs-progress > i {
   background: var(--progress-color, var(--primary));
+  transition:
+    transform var(--dur-medium) var(--ease-decel),
+    background-color var(--dur-medium) var(--ease-standard);
 }
 .qs-circular-progress {
   width: 40px;
@@ -1284,8 +1329,8 @@ h2.qs-heading {
   opacity: 0;
 }
 .qs-indeterminate.qs-progress > i {
-  transform: translateX(35%) scaleX(0.3);
-  transform-origin: left;
+  width: 30%;
+  transform: translateX(117%);
 }
 .qs-indeterminate.qs-circular-progress svg {
   transform: rotate(-144deg);
@@ -1466,10 +1511,10 @@ h2.qs-heading {
 }
 @keyframes qs-progress-sweep {
   from {
-    transform: translateX(-30%) scaleX(0.3);
+    transform: translateX(-100%);
   }
   to {
-    transform: translateX(100%) scaleX(0.3);
+    transform: translateX(334%);
   }
 }
 @keyframes qs-progress-spin {
@@ -1495,7 +1540,11 @@ h2.qs-heading {
     color var(--dur-short) var(--ease-standard);
 }
 .qs-root :is(.qs-btn, .qs-chip) {
-  transition: transform var(--dur-short) var(--ease-standard);
+  transition:
+    transform var(--dur-short) var(--ease-standard),
+    background-color var(--dur-short) var(--ease-standard),
+    color var(--dur-short) var(--ease-standard),
+    box-shadow var(--dur-short) var(--ease-standard);
 }
 .qs-root :is(.qs-btn, .qs-chip.action):not(:disabled):not([aria-disabled='true']):active {
   transform: scale(0.98);

@@ -57,3 +57,65 @@ test('减少动效即时反馈、压力场景停止后不再更新', async ({ pa
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).not.toBeVisible();
 });
+
+test('菜单悬停只叠状态层、键盘导航保留焦点环；进度条按比例平移；主题经视图过渡切换', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/showcase/');
+  await page.getByRole('button', { name: '更多操作' }).click();
+  const copy = page.getByRole('menuitem', { name: '创建副本' });
+  await copy.hover();
+  await expect(copy).toBeFocused();
+  await expect(copy).toHaveCSS('outline-style', 'none');
+  await page.keyboard.press('ArrowDown');
+  const remove = page.getByRole('menuitem', { name: '删除项目' });
+  await expect(remove).toBeFocused();
+  await expect(remove).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Escape');
+  const ratio = () =>
+    page
+      .locator('#feedback .qs-progress:not(.qs-indeterminate)')
+      .first()
+      .evaluate((track) => {
+        const box = track.getBoundingClientRect();
+        const fill = track.querySelector('i')!.getBoundingClientRect();
+        return {
+          expected: Number(getComputedStyle(track).getPropertyValue('--v')),
+          actual: (fill.right - box.left) / box.width,
+          left: fill.left - box.left,
+        };
+      });
+  await expect
+    .poll(async () => Math.abs((await ratio()).actual - (await ratio()).expected))
+    .toBeLessThan(0.01);
+  expect((await ratio()).left).toBeLessThan(0);
+  const transitions = page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        let seen = 0;
+        const started = performance.now();
+        const poll = () => {
+          seen = Math.max(
+            seen,
+            document
+              .getAnimations()
+              .filter((animation) =>
+                (animation.effect as KeyframeEffect | null)?.pseudoElement?.startsWith(
+                  '::view-transition',
+                ),
+              ).length,
+          );
+          if (!seen && performance.now() - started < 5000) requestAnimationFrame(poll);
+          else resolve(seen);
+        };
+        poll();
+      }),
+  );
+  await page.getByRole('combobox', { name: '主题', exact: true }).click();
+  await page.getByRole('option', { name: '浅色主题', exact: true }).click();
+  await expect(page.locator('.qs-root')).toHaveAttribute('data-theme', 'light');
+  expect(await transitions).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});
