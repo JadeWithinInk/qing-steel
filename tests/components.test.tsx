@@ -16,6 +16,7 @@ import {
   useSnackbar,
   Tabs,
   Menu,
+  useTheme,
 } from '../src';
 
 describe('表单与选择的对外契约', () => {
@@ -180,6 +181,64 @@ describe('浮层集成', () => {
     await user.keyboard('{Enter}');
     expect(screen.getByText('配置副本')).toBeVisible();
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+  it('菜单用键盘打开后改用鼠标 → 导航标记在键盘与指针之间切换', async () => {
+    const user = userEvent.setup();
+    render(
+      <ThemeProvider>
+        <Menu
+          trigger={<Button>操作</Button>}
+          items={[
+            { id: 'copy', label: '复制' },
+            { id: 'move', label: '移动' },
+          ]}
+        />
+      </ThemeProvider>,
+    );
+    screen.getByRole('button', { name: '操作' }).focus();
+    await user.keyboard('{Enter}');
+    const menu = screen.getByRole('menu');
+    expect(menu).toHaveAttribute('data-nav', 'keyboard');
+    await user.hover(screen.getByRole('menuitem', { name: '移动' }));
+    expect(menu).toHaveAttribute('data-nav', 'pointer');
+    await user.keyboard('{ArrowDown}');
+    expect(menu).toHaveAttribute('data-nav', 'keyboard');
+  });
+  it('支持视图过渡的浏览器切换主题 → 在过渡回调内提交；减少动态效果时直接切换', async () => {
+    const user = userEvent.setup();
+    const start = vi.fn((update: () => void) => {
+      update();
+      return { ready: Promise.resolve(), finished: Promise.resolve() };
+    });
+    const matchMedia = window.matchMedia;
+    let reduced = false;
+    Object.assign(document, { startViewTransition: start });
+    window.matchMedia = ((query: string) => ({
+      ...matchMedia(query),
+      matches: reduced && query.includes('prefers-reduced-motion'),
+    })) as typeof window.matchMedia;
+    function Toggle() {
+      const { theme, setTheme } = useTheme();
+      return <Button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>切换</Button>;
+    }
+    try {
+      const { container } = render(
+        <ThemeProvider>
+          <Toggle />
+        </ThemeProvider>,
+      );
+      const root = container.querySelector('.qs-root');
+      await user.click(screen.getByRole('button', { name: '切换' }));
+      expect(start).toHaveBeenCalledTimes(1);
+      expect(root).toHaveAttribute('data-theme', 'light');
+      reduced = true;
+      await user.click(screen.getByRole('button', { name: '切换' }));
+      expect(start).toHaveBeenCalledTimes(1);
+      expect(root).toHaveAttribute('data-theme', 'dark');
+    } finally {
+      Reflect.deleteProperty(document, 'startViewTransition');
+      window.matchMedia = matchMedia;
+    }
   });
   it('标签页方向键导航 → 跳过禁用页并展示对应内容', async () => {
     const user = userEvent.setup();

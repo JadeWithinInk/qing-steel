@@ -25,10 +25,12 @@
 | 可选卡片悬停 | `.qs-card.qs-card-hover` / `<Card hoverEffect>` | 上浮 4px、放大 1.02 倍与状态层，无投影；默认关闭 |
 | 常驻面板 | `.qs-panel` | surface-low，28px 圆角，无投影；支持卡片相同的 hd 结构 |
 | 导航 | `.qs-nav` | 28px 圆角，无投影；展开 / rail 使用相同表面规则 |
-| 下拉、菜单、按需预览 | `.qs-popover` | surface-high，16px 圆角，`--shadow-2` |
-| 简短提示 | `.qs-tooltip` | surface-high，8px 圆角，标签字体，`--shadow-2` |
-| 对话框 / 临时抽屉 | `.qs-scrim` > `.qs-dialog` | `--shadow-3`，保留遮罩；支持原生 `dialog.qs-scrim` |
+| 下拉、菜单、按需预览 | `.qs-popover` | surface-overlay，16px 圆角，`--shadow-2` |
+| 简短提示 | `.qs-tooltip` | surface-overlay，8px 圆角，标签字体，`--shadow-2` |
+| 对话框 / 临时抽屉 | `.qs-scrim` > `.qs-dialog` | surface-overlay，`--shadow-3`，保留遮罩；支持原生 `dialog.qs-scrim` |
 | 瞬时通知 | `.qs-snackbar` | 按语义变色，`--shadow-2` |
+
+`--shadow-2` / `--shadow-3` 自带一圈 1px 边缘：深色底上投影几乎看不见，靠这圈高光把浮层从页面上分开（深色另有一道顶部内高光）。它是投影的一部分，只随临时浮层出现，不要拿去给常驻容器描边。浮层底色取 `surface-overlay`：深色与 surface-high 同值，浅色取最亮表面，浮层读成「浮起」而不是「下沉」。
 
 接入应用直接选择对应角色类，不在业务 CSS 中复制阴影、背景和圆角。应用保留位置、尺寸、外边距、滚动及键盘/焦点/打开关闭行为；上游不强制弹层 position 或 z-index。原生 `popover` 可以直接加 `qs-popover` / `qs-tooltip`，原生 `dialog` 可直接加 `qs-scrim`，不需要复刻浏览器盒模型修正。
 
@@ -88,12 +90,14 @@
 | `surface-mid` | `#1B2124` | `#E9EEF1` | 嵌套一层、列表项 |
 | `surface-high` | `#262B2F` | `#E3E8EB` | 嵌套两层、Chip、徽章 |
 | `surface-highest` | `#30363A` | `#DDE3E6` | 计数徽标、轨道 |
+| `surface-overlay` | `#262B2F` | `#FFFFFF` | 临时浮层底色：下拉、菜单、弹出层、对话框 |
 | `on-surface` / `on-surface-variant` | `#DEE3E7` / `#B3BFC6` | `#171C1F` / `#40484D` | 正文 / 次要文字 |
 | `outline` / `outline-variant` | `#83909A` / `#3A4750` | `#70787D` / `#BFC8CD` | outlined 控件描边 / 输入框与表格线 |
 | `state-hover` / `state-pressed` | 8% / 12% `on-surface` | 8% / 12% `on-surface` | 半透明状态层，叠在任意底色上 |
 | `on-surface-disabled` / `disabled-container` | 38% / 12% `on-surface` | 38% / 12% `on-surface` | 禁用控件的文字 / 填充；描边、文字、图标类按钮只换文字色 |
 | `scrim` | 黑 60% | `on-surface` 40% | 对话框 / 抽屉遮罩 |
-| `shadow-1` / `shadow-2` / `shadow-3` | — | — | FAB / 瞬态交互反馈；临时浮层与提示气泡；对话框。常驻容器不用投影 |
+| `shadow-1` / `shadow-2` / `shadow-3` | — | — | FAB / 瞬态交互反馈；临时浮层与提示气泡；对话框。后两档含 1px 边缘。常驻容器不用投影 |
+| `glaze` | 白 7% | 白 10% | 判定大卡左上角的釉面高光 |
 
 ### 语义色（独立于主色）
 
@@ -182,11 +186,15 @@
 | 可选卡片悬停 | 细指针上浮 4px、放大 1.02 倍；键盘焦点只显示状态层；减少动态效果时无位移与缩放 | medium / spatial；状态层 short / standard |
 | 帧缩略图选择 | 描边过渡；总览图选框平移伸缩到新帧；hover 抬起 2px | medium / standard、medium / spatial；hover short |
 | 测量值更新 | 只有变化的字符位纵向滚动，未变的不动；相同值不触发 | medium / decel |
-| 主题切换 | View Transition 整页交叉淡入；不支持时直接切换 | medium / standard |
+| 主题切换 | View Transition 整页交叉淡入；不支持时直接切换。`QingSteel.setTheme` 与 React `useTheme().setTheme` 一致 | medium / standard |
 | 对话框 / 抽屉出现 | 遮罩淡入；对话框自下方 8 px、.98 缩放淡入，抽屉自右侧 24 px 滑入 | 遮罩 medium / standard，对话框 medium / decel |
 | 全局提示出现 / 消失 | 自外侧 12 px、.98 缩放淡入；新提示替换旧提示，旧提示向外侧回退 6 px 并淡出；悬停或聚焦时暂停计时 | 进入 medium / decel，离开 short / standard |
-| 进度推进 | 进度条 scaleX 伸长，不改宽度 | medium / decel |
-| 当前阶段（持续） | 呼吸点 opacity 1 → .55；同屏唯一循环动画 | breath / standard |
+| 进度推进 | 整条平移进轨道（transform），前端圆头不被拉伸，不改宽度 | medium / decel |
+| 开关切换 | 手柄滑到另一侧并缩放；按住时放大 | 按住 short / standard，松手 medium / spatial |
+| 输入聚焦 | 描边变主色，外圈 4px 主色柔光淡入；错误时同为 NG 红 | short / standard |
+| 状态徽章换色调 | 底色、圆点与光晕过渡 | medium / standard |
+| 当前阶段（持续） | 呼吸点 opacity 1 → .55；加载指示之外唯一的循环动画 | breath / standard |
+| 加载中（持续） | 按钮内三点按呼吸节拍依次点亮，只动透明度，操作结束即停；不确定进度同理 | breath / standard |
 | `prefers-reduced-motion` | 时长 token 归零 + 全部过渡与动画关闭；导航折叠不分步，数值直接替换 | — |
 
 ---
@@ -200,23 +208,23 @@
 | 按钮 | `.qs-btn` + `tonal` / `outlined` / `text` / `danger` / `danger-tonal` / `warn` / `warn-tonal` / `sm` / `icon`（`icon.sm` 30 px、`icon.xs` 24 px），`.qs-fab` | filled 只给页面主操作；tonal 是默认；danger 实色只给不可逆动作，warn 用于需要留意但不危险的操作；按压只缩放 .98，不改圆角；禁用取 `disabled-container` / `on-surface-disabled`；可直接用在 `<a>` 上，禁用链接写 `aria-disabled="true"` |
 | Chip | `.qs-chip` + `action` / `outlined` / `selected` / `frame` / `ok` / `ng` / `warn` / `fault` / `tertiary` / `sm` | `action` 才可点；NG Chip 实色加粗；`sm` 为 24 px 高 |
 | 分段按钮 | `.qs-seg`（`sm`），`button[aria-pressed]` | 脚本加 `.ind` 后选中底色滑动；不加脚本时静态高亮 |
-| 输入框 | `.qs-field` > `label` + `.qs-input`（`num` 右对齐等宽） | 唯一保留 1px 线的控件；`.unit` 放单位 |
+| 输入框 | `.qs-field` > `label` + `.qs-input`（`num` 右对齐等宽） | 唯一保留 1px 线的控件；聚焦时描边变主色并带 4px 柔光环；`.unit` 放单位 |
 | 导航 | `.qs-nav`（`rail`），`.item[aria-current="page"]` | 展开 220 / rail 72；胶囊指示器；底部状态与折叠按钮 |
 | 顶栏 | `.qs-top` | 标题 + 面包屑 + 右侧徽章与操作 |
 | 卡片 | `.qs-card`（`lv2` / `lv3`） | 嵌套按 low → mid → high 递进，无边框 |
 | 面板 | `.qs-panel` | 28px 圆角，常驻无投影；布局由宿主管理 |
-| 临时浮层 | `.qs-popover` / `.qs-tooltip` | 下拉、菜单、按需预览 / 简短提示；视觉和阴影上游提供，宿主管理位置和行为 |
-| 状态徽章 | `.qs-badge` + `ok` / `ng` / `warn` / `fault` / `off` / `neutral` | 圆点 + 文字 + 等宽数值；`neutral` 为空心点，表示灯未亮、空闲、未开始 |
+| 临时浮层 | `.qs-popover` / `.qs-tooltip` | 下拉、菜单、按需预览 / 简短提示；底色取 `surface-overlay`，视觉和阴影上游提供，宿主管理位置和行为 |
+| 状态徽章 | `.qs-badge` + `ok` / `ng` / `warn` / `fault` / `off` / `neutral` | 圆点 + 文字 + 等宽数值；语义色圆点带一圈同色柔光，读作亮着的指示灯；`neutral` 为空心点，表示灯未亮、空闲、未开始 |
 | cycle 阶段 | `.qs-cycle` > `.ph`（`done` / `cur` / `fault`）+ `.ln` | 当前阶段 primary 实色 + 呼吸点；故障与主链路脱开，进入时才染紫 |
-| 判定大卡 | `.qs-verdict` + `ok` / `ng` / `warn` / `fault` / `idle` / `run`，`.xl` | NG 实色最醒目；合格但需注意（如局部超差）用 `warn`，检测异常（如未测成）用 `fault`；`.xl` 判定字取 `--text-verdict`；`.pulse` 呼吸点；切换时序由脚本驱动 |
+| 判定大卡 | `.qs-verdict` + `ok` / `ng` / `warn` / `fault` / `idle` / `run`，`.xl` | NG 实色最醒目；合格但需注意（如局部超差）用 `warn`，检测异常（如未测成）用 `fault`；`.xl` 判定字取 `--text-verdict`；`.pulse` 呼吸点；切换时序由脚本驱动；有结果或运行中时左上角带一层静态釉面高光，`idle` 不加，`--verdict-glaze: none` 可关闭 |
 | 测量段列表 | `.qs-segs` > `.seg.ok` / `.seg.ng` | NG 行整行填色并展开缺陷描述 |
 | 缩略图 | `.qs-thumbs` > `.qs-thumb`（`active`） | 带相机色点与 OK / NG 标记 |
 | 键值读数 | `.qs-kv` | 小标签 + 等宽读数 |
 | 统计读数 | `.qs-stats` > `.qs-stat`（`ok` / `ng` / `warn` / `fault`），最小列宽 `--stat-min`（默认 128px） | 产量、良率等大号等宽读数；默认列宽放得下 6 个字符（`12 345`、`100.0%`），容器变窄时先换行，读数更长时调大 `--stat-min` |
-| 线性进度 | `.qs-progress` > `i`，条长写在 `--v`（0–1） | scaleX 过渡，不改宽度 |
+| 线性进度 | `.qs-progress` > `i`，条长写在 `--v`（0–1） | transform 平移过渡，前端圆头，不改宽度 |
 | 提示条 | `.qs-banner` + `info` / `ok` / `warn` / `ng` / `fault` / `tertiary` | 页面内的持续提示，出现时淡入 |
 | 全局提示 | `.qs-snackbars`（`top`）> `.qs-snackbar` + `ok` / `info` / `warn` / `ng` / `fault`，`.out` 离开 | 瞬时操作结果（已保存、已完成），浮层不占布局，数秒后消失；同一时刻一条。错误与需要处理的提示用页面内 `.qs-banner` |
-| 空状态 | `.qs-empty` > 图标 + `b` + `small` | 放在原内容位置，说明为什么空、下一步做什么 |
+| 空状态 | `.qs-empty` > 图标 + `b` + `small` | 放在原内容位置，说明为什么空、下一步做什么；图标带圆形浅底 |
 | 对话框 | `.qs-scrim` > `.qs-dialog`（`.hd` / `.bd` / `.ft`）；`.qs-scrim.side` 右侧抽屉 | 遮罩取 `--scrim`，对话框取 `--shadow-3`；进入只动 transform 与 opacity |
 | 数值滚动 | `.qs-odo` | 由 `QingSteel.setOdo()` 生成字符位 |
 | 工具类 | `.qs-num`、`.qs-ic` | 等宽数字；24 网格线性图标 |

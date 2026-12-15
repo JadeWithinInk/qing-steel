@@ -31,7 +31,7 @@
   overflow: auto;
   padding: 16px;
   border-radius: var(--r-lg);
-  background: var(--surface-high);
+  background: var(--surface-overlay);
   color: var(--on-surface);
   box-shadow: var(--shadow-2);
 }
@@ -312,7 +312,7 @@
   max-width: calc(100vw - 24px);
   max-height: min(280px, var(--radix-popover-content-available-height));
   overflow-y: auto;
-  background: var(--surface-high);
+  background: var(--surface-overlay);
   border-radius: var(--r-md);
   box-shadow: var(--shadow-2);
   padding: 6px;
@@ -484,7 +484,7 @@
   overflow-y: auto;
   padding: var(--space-16);
   border-radius: var(--r-lg);
-  background: var(--surface-high);
+  background: var(--surface-overlay);
   box-shadow: var(--shadow-2);
   z-index: 65;
   animation: qs-fade-in var(--dur-short) var(--ease-standard);
